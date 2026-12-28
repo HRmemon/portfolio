@@ -117,7 +117,30 @@
 .reading-rail .signal::after { box-shadow:0 0 0 4px #a7cd8328; background:#d4ffb9; }
 .stage:not(.reading,.passed) .stage-code { color:var(--muted); border-color:var(--border-strong); }
 .stage.reading .stage-code { box-shadow:0 0 0 5px #abca8720,0 0 18px #abca8740; }
-.life-step.reached .life-icon,.life-step.reached .life-index { color:var(--green); border-color:var(--green); }
+/* The overview loops independently. Each icon lights up on a quarter beat. */
+@media (prefers-reduced-motion: no-preference) {
+    .lifecycle-flow { --loop: 7.2s; }
+    .pulse { animation: traverse var(--loop) linear infinite; filter:drop-shadow(0 0 4px var(--green)); }
+    .life-step { --phase: 0; }
+    .life-step + .life-step { --phase: 1; }
+    .life-step + .life-step + .life-step { --phase: 2; }
+    .life-step + .life-step + .life-step + .life-step { --phase: 3; }
+    .life-icon, .life-index {
+        animation: illuminate var(--loop) linear infinite;
+        animation-delay: calc((var(--phase) - 4) * var(--loop) / 4);
+    }
+}
+@keyframes traverse {
+    0%, 6% { left:0; opacity:1; }
+    25%, 31% { left:33.3333%; }
+    50%, 56% { left:66.6667%; }
+    75%, 79% { left:100%; opacity:1; }
+    80%, 100% { left:100%; opacity:0; }
+}
+@keyframes illuminate {
+    0%, 10%, 100% { color:var(--green); border-color:var(--green); }
+    20%, 94% { color:var(--muted); border-color:var(--border-strong); }
+}
 @media (max-width:860px) {
     .connector+.node::before { display:none; }
 }
