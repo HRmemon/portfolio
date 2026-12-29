@@ -147,3 +147,48 @@
 @media (prefers-reduced-motion:reduce) {
     .reading-rail .signal { display:block; background:none; filter:none; }
 }
+
+/* A soft leading edge reveals the actual content from the rail outwards. */
+@property --radius {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+.light-wave { display:none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+    .light-wave {
+        display:block;
+        pointer-events:none;
+        position:absolute;
+        inset:0 0 auto;
+        height:100%;
+        max-height:150vh;
+        z-index:6;
+        border-radius:12px;
+        opacity:0;
+        --tint:var(--green);
+    }
+    .stage:nth-child(even) .light-wave { --tint:var(--amber); }
+    .upcoming:not(:focus-within) .light-wave {
+        opacity:1;
+        background:linear-gradient(90deg, #08090945, #08090980);
+    }
+    .stage:not(.upcoming) .light-wave[style] {
+        background:radial-gradient(circle at var(--source-x) var(--source-y),
+            transparent calc(var(--radius) - 240px),
+            color-mix(in srgb, var(--tint) 14%, transparent) calc(var(--radius) - 110px),
+            color-mix(in srgb, var(--tint) 36%, transparent) calc(var(--radius) - 32px),
+            color-mix(in srgb, var(--tint) 14%, transparent) var(--radius),
+            #08090980 calc(var(--radius) + 95px));
+        animation:spread-light 2.2s cubic-bezier(.32,.26,.55,.94) both;
+    }
+    .stage:not(.upcoming) .stage-code { animation:marker-flash 1.5s ease-out; }
+    @keyframes spread-light {
+        0% { --radius:0px; opacity:1; }
+        78% { opacity:1; }
+        100% { --radius:var(--distance); opacity:0; }
+    }
+    @keyframes marker-flash {
+        0% { box-shadow:0 0 0 4px currentColor,0 0 36px 10px currentColor; }
+    }
+}

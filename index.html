@@ -695,6 +695,14 @@
         const story = document.querySelector('.story');
         const stages = [...story.querySelectorAll('.stage')];
         const markers = stages.map(stage => stage.querySelector('.stage-code'));
+        const waves = stages.map(stage => {
+            const wave = document.createElement('div');
+            wave.className = 'light-wave';
+            wave.setAttribute('aria-hidden', 'true');
+            stage.append(wave);
+            stage.classList.add("upcoming");
+            return wave;
+        });
         const links = [...document.querySelectorAll('.nav-links a')];
         const nav = document.querySelector('.nav');
         const rail = document.createElement('div');
@@ -715,19 +723,33 @@
             const top = centers[0];
             const end = bounds.bottom - 28;
             const header = nav.getBoundingClientRect().bottom;
-            const cursor = header + (innerHeight - header) * .30;
+            // The rail previews incoming content. Navigation follows the reading area.
+            const cursor = header + (innerHeight - header) * .55;
+            const readingLine = header + (innerHeight - header) * .30;
             const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
             const y = Math.max(top, Math.min(end, atEnd ? end : cursor));
             const current = centers.findLastIndex(center => center <= cursor);
-            const section = atEnd || cursor >= end ? 'environment' : stages[current]?.id || 'home';
+            const reading = centers.findLastIndex(center => center <= readingLine);
+            const section = atEnd || readingLine >= end ? 'environment' : stages[reading]?.id || 'home';
             rail.style.left = (badges[0].left + badges[0].width/2 - shell.left) + 'px';
             rail.style.top = (top - shell.top) + 'px';
             rail.style.height = (end - top) + 'px';
             line.style.transform = 'scaleY(' + (y - top) / (end - top) + ')';
             signal.style.transform = 'translateY(' + (y - top) + 'px)';
             stages.forEach((stage,i) => {
-                stage.classList.toggle('reading', stage.id === section);
+                const upcoming = i > current && !atEnd;
+                if (stage.classList.contains('upcoming') && !upcoming && badges[i].bottom > header) {
+                    const rect = stage.getBoundingClientRect();
+                    const x = badges[i].left + badges[i].width / 2 - rect.left;
+                    const y = centers[i] - rect.top;
+                    const wave = waves[i];
+                    wave.style.setProperty('--source-x', x + 'px');
+                    wave.style.setProperty('--source-y', y + 'px');
+                    wave.style.setProperty('--distance', Math.hypot(rect.width - x, wave.offsetHeight - y) + 180 + 'px');
+                }
+                stage.classList.toggle('reading', i === current && !atEnd);
                 stage.classList.toggle('passed', i < current || atEnd);
+                stage.classList.toggle('upcoming', upcoming);
             });
             links.forEach(link => {
                 const active = link.hash === '#' + section;
